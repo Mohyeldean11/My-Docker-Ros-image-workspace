@@ -1,0 +1,149 @@
+#!/bin/bash
+# QUICK REFERENCE CARD
+# Print this for your desk! 📋
+
+cat << 'EOF'
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                        X11 TURTLESIM FIX CARD                             ║
+║                                                                            ║
+║  Problem: "Authorization required... Cannot connect to display :0"        ║
+║  Solution: 3-step fix (5 minutes)                                         ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: PREPARE HOST (Run on your terminal)                               │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  chmod 644 ~/.Xauthority          (Fix permissions)                       │
+│  xhost +local:docker              (Allow Docker X11 access)               │
+│  docker stop ros2_workspace       (Stop old container)                    │
+│  docker rm ros2_workspace         (Remove old container)                  │
+│                                                                            │
+│  OR just run: ./fix_host_x11.sh   (Does all above automatically)          │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: CREATE CONTAINER (Run on your terminal)                           │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  cd /home/mohie/Desktop/My_ROS_IMAGEE                                     │
+│  ./ros2_ws_container_script_IMPROVED.sh                                   │
+│                                                                            │
+│  This will:                                                               │
+│  • Check X11 is ready                                                    │
+│  • Build Docker image (if needed)                                         │
+│  • Create container with X11 support                                      │
+│  • Attach to container shell                                              │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: TEST INSIDE CONTAINER                                             │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  After container starts, you'll have a shell like:                        │
+│  root@hostname:/ros2_ws#                                                  │
+│                                                                            │
+│  Run these commands:                                                      │
+│  source /opt/ros/humble/setup.bash                                        │
+│  xclock                          (Should show clock window)               │
+│  Ctrl+C to close                                                          │
+│  ros2 run turtlesim turtlesim_node  (Should show TURTLE!)                │
+│                                                                            │
+│  SUCCESS = Turtle window appears! 🐢                                      │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ REFERENCE: 7 KEY CONFIGURATION POINTS                                     │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  1. DISPLAY env var set           → export DISPLAY=:0                     │
+│  2. .Xauthority exists            → touch ~/.Xauthority                   │
+│  3. .Xauthority readable          → chmod 644 ~/.Xauthority               │
+│  4. xhost allows docker           → xhost +local:docker                   │
+│  5. Docker: X11 socket mounted    → -v /tmp/.X11-unix:/tmp/.X11-unix     │
+│  6. Docker: Xauthority mounted    → -v ~/.Xauthority:/tmp/.Xauthority    │
+│  7. Docker: DISPLAY passed        → -e DISPLAY=$DISPLAY                   │
+│                                                                            │
+│  ✅ All 7 = Turtlesim works!                                              │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ TROUBLESHOOTING QUICK REFERENCE                                           │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  Symptom                          Solution                                │
+│  ─────────────────────────────────────────────────────────────────────    │
+│  "DISPLAY not set"                → export DISPLAY=:0                     │
+│  "Cannot connect to X server"     → xhost +local:docker                   │
+│  "Authorization required"         → chmod 644 ~/.Xauthority               │
+│  ".Xauthority not found"          → touch ~/.Xauthority                   │
+│  "Could not load Qt plugin"       → Check all 7 points above             │
+│  xclock doesn't show              → Run ./check_x11.sh                    │
+│  Container won't start            → ./fix_host_x11.sh                     │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ FILES IN YOUR DIRECTORY                                                   │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  00_START_HERE.md                    ← Read this first!                   │
+│  fix_host_x11.sh                     ← Run this (automates Step 1)        │
+│  ros2_ws_container_script_IMPROVED.sh ← Run this (automates Step 2)       │
+│  check_x11.sh                        ← Run if something breaks            │
+│  X11_TURTLESIM_FIX_SUMMARY.md       ← Full explanation of fix            │
+│  X11_FIX_QUICK_START.md             ← Step-by-step guide                 │
+│  README.md                           ← Complete documentation            │
+│  ros2_ws_container_script.sh         ← Original (don't use)               │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ CHEAT SHEET: COMMON COMMANDS                                              │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  # Check your DISPLAY                                                     │
+│  echo $DISPLAY                                                            │
+│                                                                            │
+│  # List available X displays                                              │
+│  ls /tmp/.X11-unix/                                                       │
+│                                                                            │
+│  # Check xauth                                                            │
+│  xauth list                                                               │
+│                                                                            │
+│  # Check xhost                                                            │
+│  xhost                                                                    │
+│                                                                            │
+│  # Test X11 connection                                                    │
+│  xclock                                                                   │
+│  xdpyinfo                                                                 │
+│                                                                            │
+│  # Manage containers                                                      │
+│  docker ps -a                      (List all containers)                  │
+│  docker stop NAME                  (Stop container)                       │
+│  docker rm NAME                    (Remove container)                     │
+│  docker image ls                   (List images)                          │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+REMEMBER:
+  • You only need to do this ONCE
+  • After first successful run, just use: docker start ros2_workspace
+  • Then: docker attach ros2_workspace
+  • Then: ros2 run turtlesim turtlesim_node
+
+NEXT STEP:
+  → cd /home/mohie/Desktop/My_ROS_IMAGEE
+  → cat 00_START_HERE.md
+  → ./fix_host_x11.sh
+  → ./ros2_ws_container_script_IMPROVED.sh
+  → See the TURTLE! 🐢
+
+Good luck! 🚀
+
+EOF
